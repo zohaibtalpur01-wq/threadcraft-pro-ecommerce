@@ -1,0 +1,242 @@
+{
+  "products": [
+    {
+      "id": "tc-01",
+      "title": "Studio Box Heavyweight Tee",
+      "category": "Oversized",
+      "gsm": "280 GSM",
+      "price": 38,
+      "comparePrice": null,
+      "rating": 4.9,
+      "badge": "Bestseller",
+      "stock": 42,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "description": "Architectural drop-shoulder boxy silhouette crafted from 280 GSM combed organic cotton.",
+      "colors": [
+        {
+          "name": "Optic White",
+          "hex": "#f4f4f2",
+          "img": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          "name": "Washed Onyx",
+          "hex": "#232323",
+          "img": "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    },
+    {
+      "id": "tc-02",
+      "title": "Tokyo Brutalist Puff-Print Tee",
+      "category": "Graphic",
+      "gsm": "260 GSM",
+      "price": 44,
+      "comparePrice": null,
+      "rating": 4.8,
+      "badge": "New Drop",
+      "stock": 28,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "High-relief puff-ink architectural back graphic screen-printed on heavyweight jersey.",
+      "colors": [
+        {
+          "name": "Charcoal Fade",
+          "hex": "#383838",
+          "img": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          "name": "Chalk White",
+          "hex": "#f1f0ec",
+          "img": "https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    },
+    {
+      "id": "tc-03",
+      "title": "Monolith 480 GSM Box Hoodie",
+      "category": "Hoodies",
+      "gsm": "480 GSM",
+      "price": 88,
+      "comparePrice": 110,
+      "rating": 5,
+      "badge": "Sale",
+      "stock": 16,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "description": "Double-lined hood and ultra-dense 480 GSM brushed loopback French terry.",
+      "colors": [
+        {
+          "name": "Obsidian Black",
+          "hex": "#141414",
+          "img": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          "name": "Heather Ash",
+          "hex": "#9ea0a3",
+          "img": "https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    },
+    {
+      "id": "tc-04",
+      "title": "Everyday Supima Crew Tee",
+      "category": "Essentials",
+      "gsm": "220 GSM",
+      "price": 32,
+      "comparePrice": null,
+      "rating": 4.7,
+      "badge": null,
+      "stock": 65,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "description": "Tailored regular fit in extra-long-staple Supima cotton.",
+      "colors": [
+        {
+          "name": "Pitch Black",
+          "hex": "#141414",
+          "img": "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          "name": "Heather Grey",
+          "hex": "#a5a7aa",
+          "img": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    },
+    {
+      "id": "tc-05",
+      "title": "Sun-Faded Pigment Oversized Tee",
+      "category": "Oversized",
+      "gsm": "300 GSM",
+      "price": 42,
+      "comparePrice": 52,
+      "rating": 4.9,
+      "badge": "Sale",
+      "stock": 7,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "description": "Heaviest 300 GSM French-terry-knit tee treated with mineral pigment dye.",
+      "colors": [
+        {
+          "name": "Terracotta Dust",
+          "hex": "#b36a56",
+          "img": "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          "name": "Slate Blue",
+          "hex": "#51667a",
+          "img": "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    },
+    {
+      "id": "tc-06",
+      "title": "Architectural Zip-Up Studio Hoodie",
+      "category": "Hoodies",
+      "gsm": "460 GSM",
+      "price": 94,
+      "comparePrice": null,
+      "rating": 4.9,
+      "badge": "New Drop",
+      "stock": 19,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Two-way YKK brushed silver zipper and dropped shoulders.",
+      "colors": [
+        {
+          "name": "Washed Charcoal",
+          "hex": "#333333",
+          "img": "https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    },
+    {
+      "id": "tc-07",
+      "title": "Utility Ripstop Parachute Cargos",
+      "category": "Bottoms",
+      "gsm": "320 GSM",
+      "price": 78,
+      "comparePrice": null,
+      "rating": 4.8,
+      "badge": "Limited",
+      "stock": 9,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Articulated knee pleats and bellows cargo pockets in water-repellent ripstop.",
+      "colors": [
+        {
+          "name": "Tactical Black",
+          "hex": "#1c1c1c",
+          "img": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    },
+    {
+      "id": "tc-08",
+      "title": "Heavy Canvas Studio Tote & Cap Set",
+      "category": "Accessories",
+      "gsm": "16 OZ",
+      "price": 45,
+      "comparePrice": 58,
+      "rating": 4.9,
+      "badge": "Bundle",
+      "stock": 34,
+      "sizes": [
+        "ONE SIZE"
+      ],
+      "description": "16oz unbleached duck-canvas carryall paired with a 6-panel brushed twill cap.",
+      "colors": [
+        {
+          "name": "Natural / Onyx",
+          "hex": "#e7e2d5",
+          "img": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80"
+        }
+      ]
+    }
+  ],
+  "reviews": {
+    "tc-01": [
+      {
+        "id": "rev-1",
+        "author": "Marcus V.",
+        "rating": 5,
+        "text": "The collar thickness is unmatched.",
+        "createdAt": "2026-11-12"
+      }
+    ]
+  },
+  "orders": [],
+  "subscribers": []
+}

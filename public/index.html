@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THREADCRAFT — Architectural Heavyweight Apparel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#fff; --surface:#f7f7f6; --text:#111; --muted:#666; --border:#e5e5e3; --sale:#c92a2a; --success:#1b7f46; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    button, input, select, textarea { font-family:inherit; } button { cursor:pointer; }
+    .top { background:#111; color:#fff; font-size:12px; text-align:center; padding:9px; }
+    .top a { color:#f5d90a; margin-left:12px; font-weight:700; }
+    header { position:sticky; top:0; background:rgba(255,255,255,0.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); z-index:30; }
+    .nav { max-width:1320px; margin:0 auto; padding:0 24px; height:68px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { font-weight:900; font-size:20px; letter-spacing:0.08em; }
+    .pill { background:var(--surface); border:1px solid var(--border); padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; }
+    .pill.active { background:#111; color:#fff; border-color:#111; }
+    .btn { background:#111; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-size:13px; font-weight:600; }
+    .btn-out { background:#fff; color:#111; border:1px solid var(--border); padding:9px 16px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none; }
+    .wrap { max-width:1320px; margin:28px auto 70px; padding:0 24px; }
+    .hero { background:var(--surface); border:1px solid var(--border); border-radius:20px; display:grid; grid-template-columns:1.1fr 0.9fr; overflow:hidden; margin-bottom:28px; }
+    .hero-copy { padding:48px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+    .hero h1 { font-size:44px; font-weight:900; line-height:1.06; margin:10px 0 14px; }
+    .hero img { width:100%; height:100%; object-fit:cover; max-height:420px; }
+    .toolbar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+    .card { border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+    .card-img { position:relative; aspect-ratio:4/5; background:var(--surface); cursor:pointer; }
+    .card-img img { width:100%; height:100%; object-fit:cover; }
+    .tag { position:absolute; top:10px; left:10px; background:#111; color:#fff; font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px; }
+    .wish { position:absolute; top:10px; right:10px; width:32px; height:32px; border-radius:50%; background:#fff; border:1px solid var(--border); }
+    .card-body { padding:15px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .swatches { display:flex; gap:6px; align-items:center; }
+    .swatch { width:16px; height:16px; border-radius:50%; border:1px solid #999; }
+    .swatch.active { outline:2px solid #111; outline-offset:2px; }
+    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; z-index:50; }
+    .backdrop.open { display:block; }
+    .drawer { position:fixed; top:0; right:0; width:400px; max-width:100%; height:100vh; background:#fff; z-index:60; transform:translateX(100%); transition:0.25s; display:flex; flex-direction:column; padding:20px; }
+    .drawer.open { transform:translateX(0); }
+    .modal { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:92%; max-width:740px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:16px; padding:24px; z-index:70; display:none; }
+    .modal.open { display:block; }
+    input, select, textarea { padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; }
+    @media(max-width:900px){ .grid{grid-template-columns:repeat(2,1fr);} .hero{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="top">FREE SHIPPING OVER $75 • CODE <strong>WELCOME15</strong> FOR 15% OFF <a href="/admin.html">Executive Admin →</a></div>
+  <header>
+    <div class="nav">
+      <div class="brand">THREADCRAFT</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="search" placeholder="Search hoodies, tees..." oninput="render()">
+        <button class="pill" onclick="openModal('sizeModal')">Size Guide</button>
+        <button class="pill" onclick="openOrders()">Track</button>
+        <button class="pill" onclick="openWish()">♡ <span id="wCount">0</span></button>
+        <button class="pill" onclick="openCart()">Bag (<span id="bCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-copy">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);">WINTER STUDIO CAPSULE</span>
+        <h1>Heavyweight Fleece,<br>Tees & Utility Wear.</h1>
+        <p style="color:var(--muted);margin-bottom:22px;">480 GSM brushed hoodies, 280 GSM boxy organic tees, and ripstop cargos.</p>
+        <div style="display:flex;gap:10px;"><a href="/admin.html" class="btn-out">Open Executive Dashboard</a></div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=80" alt="Hoodie">
+    </div>
+    <div class="toolbar">
+      <div id="cats" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <select id="sort" onchange="render()"><option value="feat">Featured</option><option value="asc">Price: Low to High</option><option value="desc">Price: High to Low</option></select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="backdrop" id="bg" onclick="closeAll()"></div>
+  <div class="drawer" id="cartDrawer">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><h3>Your Bag</h3><button class="pill" onclick="closeAll()">✕</button></div>
+    <div id="shipBar" style="font-size:12px;background:var(--surface);padding:10px;border-radius:8px;margin-bottom:12px;"></div>
+    <div id="cartList" style="flex:1;overflow-y:auto;"></div>
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div style="display:flex;gap:6px;margin-bottom:8px;"><input id="promo" placeholder="WELCOME15 or SAVE10" style="flex:1;"><button class="pill" onclick="applyPromo()">Apply</button></div>
+      <div id="promoMsg" style="font-size:12px;margin-bottom:6px;font-weight:600;"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-bottom:10px;"><span>Total</span><span id="tot">$0.00</span></div>
+      <button class="btn" style="width:100%;" onclick="openCheckout()">Checkout</button>
+    </div>
+  </div>
+
+  <div class="drawer" id="wishDrawer">
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h3>Saved Wishlist</h3><button class="pill" onclick="closeAll()">✕</button></div>
+    <div id="wishList"></div>
+  </div>
+
+  <div class="modal" id="prodModal"><div id="prodBody"></div></div>
+  <div class="modal" id="chkModal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h3>Complete Order</h3><button class="pill" onclick="closeAll()">✕</button></div>
+    <form onsubmit="placeOrder(event)" style="display:grid;gap:10px;">
+      <input id="cName" placeholder="Full Name" required>
+      <input id="cEmail" type="email" placeholder="Email" required>
+      <input id="cAddr" placeholder="Shipping Address" required>
+      <input id="cCity" placeholder="City" required>
+      <button type="submit" class="btn">Confirm Order</button>
+    </form>
+  </div>
+  <div class="modal" id="sizeModal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><h3>Size Guide (Inches)</h3><button class="pill" onclick="closeAll()">✕</button></div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center;">
+      <tr><th style="border:1px solid #ddd;padding:8px;">Size</th><th style="border:1px solid #ddd;padding:8px;">Chest</th><th style="border:1px solid #ddd;padding:8px;">Length</th></tr>
+      <tr><td style="border:1px solid #ddd;padding:8px;">S</td><td style="border:1px solid #ddd;padding:8px;">22"</td><td style="border:1px solid #ddd;padding:8px;">27.5"</td></tr>
+      <tr><td style="border:1px solid #ddd;padding:8px;">M</td><td style="border:1px solid #ddd;padding:8px;">23"</td><td style="border:1px solid #ddd;padding:8px;">28.5"</td></tr>
+      <tr><td style="border:1px solid #ddd;padding:8px;">L</td><td style="border:1px solid #ddd;padding:8px;">24"</td><td style="border:1px solid #ddd;padding:8px;">29.5"</td></tr>
+      <tr><td style="border:1px solid #ddd;padding:8px;">XL</td><td style="border:1px solid #ddd;padding:8px;">25.5"</td><td style="border:1px solid #ddd;padding:8px;">30.5"</td></tr>
+    </table>
+  </div>
+  <div class="modal" id="ordModal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><h3>Live Database Orders</h3><button class="pill" onclick="closeAll()">✕</button></div>
+    <div id="ordList"></div>
+  </div>
+
+  <script>
+    let PRODUCTS=[], REVIEWS={}, cat='All', sw={}, cart=[], wish=[], promo=null;
+    async function init(){ const r=await fetch('/api/products'), d=await r.json(); PRODUCTS=d.products; REVIEWS=d.reviews||{}; renderCats(); render(); }
+    function renderCats(){ const cs=['All','Oversized','Hoodies','Graphic','Essentials','Bottoms','Accessories']; document.getElementById('cats').innerHTML=cs.map(c=>`<button class="pill ${c===cat?'active':''}" onclick="cat='${c}';renderCats();render()">${c}</button>`).join(''); }
+    function render(){
+      const q=document.getElementById('search').value.toLowerCase(), s=document.getElementById('sort').value;
+      let list=PRODUCTS.filter(p=>(cat==='All'||p.category===cat)&&(!q||p.title.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)));
+      if(s==='asc')list.sort((a,b)=>a.price-b.price); if(s==='desc')list.sort((a,b)=>b.price-a.price);
+      document.getElementById('grid').innerHTML=list.map(p=>{
+        const i=sw[p.id]||0, c=p.colors[i]||p.colors[0], w=wish.includes(p.id);
+        return `<div class="card"><div class="card-img" onclick="openProd('${p.id}')"><img src="${c.img}">${p.badge?`<span class="tag">${p.badge}</span>`:''}<button class="wish" onclick="event.stopPropagation();toggleWish('${p.id}')">${w?'♥':'♡'}</button></div><div class="card-body"><div style="font-size:12px;color:var(--muted);">${p.category} • ${p.gsm} • ${p.stock} left</div><strong style="cursor:pointer;" onclick="openProd('${p.id}')">${p.title}</strong><div class="swatches">${p.colors.map((col,idx)=>`<button class="swatch ${idx===i?'active':''}" style="background:${col.hex}" onclick="sw['${p.id}']=${idx};render()"></button>`).join('')}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;"><strong>$${p.price}</strong><button class="btn" ${p.stock<=0?'disabled':''} onclick="addBag('${p.id}')">${p.stock<=0?'Sold Out':'+ Add'}</button></div></div></div>`;
+      }).join('');
+    }
+    function toggleWish(id){ const i=wish.indexOf(id); if(i>-1)wish.splice(i,1); else wish.push(id); document.getElementById('wCount').textContent=wish.length; render(); }
+    function openWish(){ document.getElementById('wishList').innerHTML=wish.map(id=>{ const p=PRODUCTS.find(x=>x.id===id); return p?`<div style="padding:10px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;"><span>${p.title} ($${p.price})</span><button class="pill" onclick="addBag('${p.id}')">+ Bag</button></div>`:''; }).join('')||'<p>No saved items.</p>'; openDrawer('wishDrawer'); }
+    function addBag(id, size='L'){ const p=PRODUCTS.find(x=>x.id===id), c=p.colors[sw[id]||0], ex=cart.find(x=>x.productId===id&&x.size===size); if(ex)ex.qty++; else cart.push({productId:id,title:p.title,price:p.price,color:c.name,size,qty:1}); renderCart(); openDrawer('cartDrawer'); }
+    function renderCart(){
+      document.getElementById('bCount').textContent=cart.reduce((s,i)=>s+i.qty,0);
+      document.getElementById('cartList').innerHTML=cart.map((i,idx)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;"><div><strong>${i.title}</strong><div style="font-size:12px;color:#666;">${i.color} • ${i.size} × ${i.qty}</div></div><div><strong>$${(i.price*i.qty).toFixed(2)}</strong> <button onclick="cart.splice(${idx},1);renderCart()">✕</button></div></div>`).join('')||'<p>Bag is empty.</p>';
+      const sub=cart.reduce((s,i)=>s+i.price*i.qty,0), disc=promo?(promo.type==='percent'?sub*0.15:Math.min(sub,10)):0, after=Math.max(0,sub-disc), ship=after===0||after>=75?0:6;
+      document.getElementById('shipBar').textContent=after>=75?'🎉 Free Express Shipping Unlocked!':'Add $'+(75-after).toFixed(2)+' more for Free Shipping';
+      document.getElementById('tot').textContent='$'+(after+ship).toFixed(2);
+    }
+    async function applyPromo(){ const r=await fetch('/api/promo/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:document.getElementById('promo').value})}), d=await r.json(); promo=r.ok?d:null; document.getElementById('promoMsg').textContent=d.message; renderCart(); }
+    function openProd(id){ const p=PRODUCTS.find(x=>x.id===id), revs=REVIEWS[id]||[]; document.getElementById('prodBody').innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:12px;"><h2>${p.title} ($${p.price})</h2><button class="pill" onclick="closeAll()">✕</button></div><p style="color:#666;margin-bottom:14px;">${p.description}</p><button class="btn" onclick="addBag('${p.id}');closeAll();openDrawer('cartDrawer')">Add to Bag</button><h4 style="margin-top:18px;">Customer Reviews (${revs.length})</h4>${revs.map(r=>`<div style="padding:8px;background:#f7f7f6;border-radius:8px;margin-top:6px;font-size:13px;"><strong>${r.author}:</strong> ${r.text}</div>`).join('')}<form onsubmit="addRev(event,'${p.id}')" style="display:grid;gap:6px;margin-top:10px;"><input id="rAuth" placeholder="Your Name" required><input id="rTxt" placeholder="Write a review..." required><button class="pill" type="submit">Post Review</button></form>`; openModal('prodModal'); }
+    async function addRev(e,id){ e.preventDefault(); const r=await fetch('/api/products/'+id+'/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:document.getElementById('rAuth').value,rating:5,text:document.getElementById('rTxt').value})}); if(r.ok){ const d=await r.json(); REVIEWS[id]=d.reviews; openProd(id); } }
+    function openCheckout(){ if(!cart.length)return alert('Add items first'); openModal('chkModal'); }
+    async function placeOrder(e){ e.preventDefault(); const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:document.getElementById('cName').value,email:document.getElementById('cEmail').value,address:document.getElementById('cAddr').value,city:document.getElementById('cCity').value,promoCode:promo?.code,items:cart})}), d=await r.json(); if(!r.ok)return alert(d.error); cart=[]; promo=null; renderCart(); closeAll(); await init(); alert('Order Confirmed! ID: '+d.order.id); }
+    async function openOrders(){ const r=await fetch('/api/orders'), d=await r.json(); document.getElementById('ordList').innerHTML=d.orders.map(o=>`<div style="padding:10px;border:1px solid #eee;border-radius:8px;margin-bottom:8px;"><strong>${o.id} — ${o.customer} ($${o.total})</strong><div style="font-size:12px;color:green;">${o.status}</div></div>`).join('')||'<p>No orders yet.</p>'; openModal('ordModal'); }
+    function openCart(){ renderCart(); openDrawer('cartDrawer'); }
+    function openDrawer(id){ closeAll(); document.getElementById('bg').classList.add('open'); document.getElementById(id).classList.add('open'); }
+    function openModal(id){ closeAll(); document.getElementById('bg').classList.add('open'); document.getElementById(id).classList.add('open'); }
+    function closeAll(){ document.getElementById('bg').classList.remove('open'); document.querySelectorAll('.drawer,.modal').forEach(x=>x.classList.remove('open')); }
+    init();
+  </script>
+</body>
+</html>
