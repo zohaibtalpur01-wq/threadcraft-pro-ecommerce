@@ -40,7 +40,22 @@
     td { padding:12px 8px; border-bottom:1px solid #f1f1f1; }
     .pill-low { background:#fef3c7; color:var(--warn); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
     .pill-ok { background:#dcfce7; color:var(--success); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
-  </style>
+  @media(max-width:900px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{flex-direction:row;overflow-x:auto;padding:12px;gap:6px;align-items:center;}
+  .brand{border-bottom:none;margin-bottom:0;padding:0 8px 0 0;font-size:15px;}
+  .sidebar-foot{margin-top:0;padding-top:0;border-top:none;margin-left:auto;}
+  .main{padding:16px;}
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .analytics-grid,.split-grid{grid-template-columns:1fr;}
+  .panel{padding:14px;overflow-x:auto;}
+  table{min-width:520px;}
+}
+@media(max-width:480px){
+  .kpi-grid{grid-template-columns:1fr;}
+  #loginView{margin:32px 14px !important;padding:22px !important;}
+}
+</style>
 </head>
 <body>
   <div id="loginView" style="max-width:380px;margin:100px auto;background:#fff;padding:30px;border-radius:16px;border:1px solid var(--border);">
