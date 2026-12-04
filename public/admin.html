@@ -82,8 +82,8 @@
   <div id="loginView" style="max-width:380px;margin:100px auto;background:#fff;padding:30px;border-radius:16px;border:1px solid var(--border);">
     <div style="font-weight:900;letter-spacing:0.08em;margin-bottom:6px;">THREADCRAFT PRO</div>
     <h2 style="margin-bottom:6px;">Executive Admin Login</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Password: <strong>admin123</strong></p>
-    <input type="password" id="pass" value="admin123">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Enter your administrator security key to access store controls.</p>
+    <input type="password" id="pass" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter')login()">
     <button type="button" class="btn" style="width:100%;" onclick="login()">Unlock Executive Dashboard</button>
     <p id="err" style="color:var(--danger);font-size:12px;margin-top:8px;"></p>
   </div>
