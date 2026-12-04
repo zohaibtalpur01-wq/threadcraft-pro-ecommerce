@@ -57,7 +57,7 @@
 }
 @media(max-width:900px){
   html, body { max-width:100vw; overflow-x:hidden; }
-  #appView.layout { display:flex !important; flex-direction:column !important; width:100% !important; min-height:100vh; }
+  #appView.layout { display:none; flex-direction:column !important; flex-direction:column !important; width:100% !important; min-height:100vh; }
   .sidebar { width:100% !important; flex-direction:row !important; flex-wrap:wrap; padding:12px !important; gap:6px !important; align-items:center; }
   .brand { border-bottom:none !important; margin-bottom:0 !important; padding:0 8px 0 0 !important; font-size:15px !important; }
   .nav-item { padding:8px 10px !important; font-size:12px !important; }
@@ -141,7 +141,7 @@
       const r = await fetch('/api/admin/login', { method:'POST', headers:{'x-admin-key':adminKey} });
       if (!r.ok) { document.getElementById('err').textContent = 'Invalid admin password'; return; }
       document.getElementById('loginView').style.display = 'none';
-      document.getElementById('appView').style.display = 'grid';
+      document.getElementById('appView').style.display = window.innerWidth <= 900 ? 'flex' : 'grid';
       loadDashboard();
     }
     function switchTab(tab, btn) {
