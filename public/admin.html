@@ -135,44 +135,97 @@
     </main>
   </div>
   <script>
-        let adminKey = '', dashData = null, isSetupMode = false;
+            let adminKey = '', dashData = null, authMode = 'login';
 
     async function checkAuthStatus() {
-      const r = await fetch('/api/admin/status');
-      const d = await r.json();
-      isSetupMode = !d.isSetup;
-      if (isSetupMode) {
+      const localSaved = localStorage.getItem('tc_admin_configured');
+      let serverSetup = false;
+      try {
+        const r = await fetch('/api/admin/status');
+        const d = await r.json();
+        serverSetup = d.isSetup;
+      } catch (e) {}
+
+      if (!serverSetup && !localSaved) {
+        setAuthMode('setup');
+      } else {
+        setAuthMode('login');
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('err').textContent = '';
+      if (mode === 'setup') {
         document.getElementById('authTitle').textContent = 'Create Admin Password';
-        document.getElementById('authDesc').textContent = 'First-time setup: create your own private administrator password.';
+        document.getElementById('authDesc').textContent = 'One-time setup: set your permanent administrator password.';
+        document.getElementById('recoveryInput').style.display = 'none';
         document.getElementById('confirmPass').style.display = 'block';
-        document.getElementById('authBtn').textContent = 'Save Password & Enter Dashboard';
+        document.getElementById('authBtn').textContent = 'Create Password & Login';
+        document.getElementById('forgotLink').style.display = 'none';
+      } else if (mode === 'reset') {
+        document.getElementById('authTitle').textContent = 'Reset Admin Password';
+        document.getElementById('authDesc').textContent = 'Enter Master Recovery Key to set a new password.';
+        document.getElementById('recoveryInput').style.display = 'block';
+        document.getElementById('confirmPass').style.display = 'block';
+        document.getElementById('authBtn').textContent = 'Reset Password & Login';
+        document.getElementById('forgotLink').textContent = 'Back to Login';
+        document.getElementById('forgotLink').style.display = 'inline';
       } else {
         document.getElementById('authTitle').textContent = 'Executive Admin Login';
-        document.getElementById('authDesc').textContent = 'Enter your administrator password to unlock dashboard.';
+        document.getElementById('authDesc').textContent = 'Enter your saved administrator password to unlock.';
+        document.getElementById('recoveryInput').style.display = 'none';
         document.getElementById('confirmPass').style.display = 'none';
-        document.getElementById('authBtn').textContent = 'Unlock Executive Dashboard';
+        document.getElementById('authBtn').textContent = 'Unlock Dashboard';
+        document.getElementById('forgotLink').textContent = 'Forgot Password?';
+        document.getElementById('forgotLink').style.display = 'inline';
       }
+    }
+
+    function toggleResetMode() {
+      setAuthMode(authMode === 'reset' ? 'login' : 'reset');
     }
 
     async function submitAuth() {
       const errEl = document.getElementById('err');
       errEl.textContent = '';
       const p1 = document.getElementById('pass').value.trim();
-      if (isSetupMode) {
+
+      if (authMode === 'setup') {
         const p2 = document.getElementById('confirmPass').value.trim();
         if (p1.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; return; }
         if (p1 !== p2) { errEl.textContent = 'Passwords do not match.'; return; }
         const r = await fetch('/api/admin/setup', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({password:p1}) });
         const d = await r.json();
         if (!r.ok) { errEl.textContent = d.error || 'Setup failed'; return; }
+        localStorage.setItem('tc_admin_configured', '1');
+        localStorage.setItem('tc_admin_pass_sync', p1);
+        adminKey = p1;
+      } else if (authMode === 'reset') {
+        const rk = document.getElementById('recoveryInput').value.trim();
+        const p2 = document.getElementById('confirmPass').value.trim();
+        if (!rk) { errEl.textContent = 'Master Recovery Key required.'; return; }
+        if (p1.length < 6) { errEl.textContent = 'New password must be at least 6 characters.'; return; }
+        if (p1 !== p2) { errEl.textContent = 'Passwords do not match.'; return; }
+        const r = await fetch('/api/admin/reset-password', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({recoveryKey:rk, newPassword:p1}) });
+        const d = await r.json();
+        if (!r.ok) { errEl.textContent = d.error || 'Reset failed'; return; }
+        localStorage.setItem('tc_admin_configured', '1');
+        localStorage.setItem('tc_admin_pass_sync', p1);
         adminKey = p1;
       } else {
+        // Agar Vercel cold start mein memory reset hoi hojey ta sync password auto-restore karyo
+        const st = await (await fetch('/api/admin/status')).json();
+        if (!st.isSetup && localStorage.getItem('tc_admin_pass_sync') === p1) {
+          await fetch('/api/admin/setup', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({password:p1}) });
+        }
         const r = await fetch('/api/admin/login', { method:'POST', headers:{'x-admin-key':p1} });
-        if (!r.ok) { errEl.textContent = 'Incorrect password'; return; }
+        if (!r.ok) { errEl.textContent = 'Incorrect password. Use Forgot Password if needed.'; return; }
         adminKey = p1;
       }
+
       document.getElementById('loginView').style.display = 'none';
-      document.getElementById('appView').style.display = window.innerWidth <= 900 ? 'flex' : 'grid';
+      document.getElementById('appView').style.display = 'flex';
       loadDashboard();
     }
 
@@ -182,7 +235,7 @@
       const r = await fetch('/api/admin/change-password', { method:'POST', headers:{'Content-Type':'application/json','x-admin-key':adminKey}, body:JSON.stringify({newPassword:np}) });
       const d = await r.json();
       if (!r.ok) return alert(d.error || 'Failed');
-      adminKey = np.trim();
+      adminKey = np.trim(); localStorage.setItem('tc_admin_pass_sync', adminKey);
       alert('Admin password updated successfully!');
     }
     checkAuthStatus();
