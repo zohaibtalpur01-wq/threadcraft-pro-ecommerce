@@ -1,42 +1,69 @@
 const express = require('express');
-const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DB_FILE = path.join(__dirname, 'data', 'db.json');
 
-app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(process.cwd(), 'public')));
 
-const SEED_DATA = {
-  products: [
-    { id: 'tc-01', title: 'Studio Box Heavyweight Tee', category: 'Oversized', gsm: '280 GSM', price: 38, comparePrice: null, rating: 4.9, badge: 'Bestseller', stock: 42, sizes: ['S','M','L','XL','XXL'], description: 'Architectural drop-shoulder boxy silhouette crafted from 280 GSM combed organic cotton.', colors: [{ name: 'Optic White', hex: '#f4f4f2', img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80' }, { name: 'Washed Onyx', hex: '#232323', img: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80' }] },
-    { id: 'tc-02', title: 'Tokyo Brutalist Puff-Print Tee', category: 'Graphic', gsm: '260 GSM', price: 44, comparePrice: null, rating: 4.8, badge: 'New Drop', stock: 28, sizes: ['S','M','L','XL'], description: 'High-relief puff-ink architectural back graphic screen-printed on heavyweight jersey.', colors: [{ name: 'Charcoal Fade', hex: '#383838', img: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=80' }, { name: 'Chalk White', hex: '#f1f0ec', img: 'https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?auto=format&fit=crop&w=900&q=80' }] },
-    { id: 'tc-03', title: 'Monolith 480 GSM Box Hoodie', category: 'Hoodies', gsm: '480 GSM', price: 88, comparePrice: 110, rating: 5.0, badge: 'Sale', stock: 16, sizes: ['S','M','L','XL','XXL'], description: 'Double-lined hood and ultra-dense 480 GSM brushed loopback French terry.', colors: [{ name: 'Obsidian Black', hex: '#141414', img: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80' }, { name: 'Heather Ash', hex: '#9ea0a3', img: 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80' }] },
-    { id: 'tc-04', title: 'Everyday Supima Crew Tee', category: 'Essentials', gsm: '220 GSM', price: 32, comparePrice: null, rating: 4.7, badge: null, stock: 65, sizes: ['S','M','L','XL','XXL'], description: 'Tailored regular fit in extra-long-staple Supima cotton.', colors: [{ name: 'Pitch Black', hex: '#141414', img: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80' }, { name: 'Heather Grey', hex: '#a5a7aa', img: 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=900&q=80' }] },
-    { id: 'tc-05', title: 'Sun-Faded Pigment Oversized Tee', category: 'Oversized', gsm: '300 GSM', price: 42, comparePrice: 52, rating: 4.9, badge: 'Sale', stock: 7, sizes: ['M','L','XL','XXL'], description: 'Heaviest 300 GSM French-terry-knit tee treated with mineral pigment dye.', colors: [{ name: 'Terracotta Dust', hex: '#b36a56', img: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=900&q=80' }, { name: 'Slate Blue', hex: '#51667a', img: 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=900&q=80' }] },
-    { id: 'tc-06', title: 'Architectural Zip-Up Studio Hoodie', category: 'Hoodies', gsm: '460 GSM', price: 94, comparePrice: null, rating: 4.9, badge: 'New Drop', stock: 19, sizes: ['S','M','L','XL'], description: 'Two-way YKK brushed silver zipper and dropped shoulders.', colors: [{ name: 'Washed Charcoal', hex: '#333333', img: 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80' }] },
-    { id: 'tc-07', title: 'Utility Ripstop Parachute Cargos', category: 'Bottoms', gsm: '320 GSM', price: 78, comparePrice: null, rating: 4.8, badge: 'Limited', stock: 9, sizes: ['S','M','L','XL'], description: 'Articulated knee pleats and bellows cargo pockets in water-repellent ripstop.', colors: [{ name: 'Tactical Black', hex: '#1c1c1c', img: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80' }] },
-    { id: 'tc-08', title: 'Heavy Canvas Studio Tote & Cap Set', category: 'Accessories', gsm: '16 OZ', price: 45, comparePrice: 58, rating: 4.9, badge: 'Bundle', stock: 34, sizes: ['ONE SIZE'], description: '16oz unbleached duck-canvas carryall paired with a 6-panel brushed twill cap.', colors: [{ name: 'Natural / Onyx', hex: '#e7e2d5', img: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80' }] }
-  ],
-  reviews: { 'tc-01': [{ id: 'rev-1', author: 'Marcus V.', rating: 5, text: 'The collar thickness is unmatched.', createdAt: '2026-11-12' }] },
+const INITIAL_PRODUCTS = [
+  { id: 'tc-01', name: 'Heavyweight Boxy Tee', category: 'Tops', price: 48, stock: 34, tag: 'Bestseller', colors: ['#111111', '#EAE6DF', '#4A5D4E'], sizes: ['S', 'M', 'L', 'XL'], description: '300 GSM combed organic cotton jersey with dropped shoulders and enzyme wash.' },
+  { id: 'tc-02', name: 'Structured Wool Overshirt', category: 'Outerwear', price: 135, stock: 12, tag: 'New Drop', colors: ['#2C2A29', '#6B5B4B'], sizes: ['M', 'L', 'XL'], description: 'Italian recycled wool blend overshirt with horn buttons and utility chest pockets.' },
+  { id: 'tc-03', name: 'Pleated Wide-Leg Trouser', category: 'Bottoms', price: 98, stock: 19, tag: 'Core', colors: ['#1A1A1A', '#C5B9A5'], sizes: ['30', '32', '34', '36'], description: 'Relaxed tailored drape in breathable Japanese twill with double front pleats.' },
+  { id: 'tc-04', name: 'Merino Ribbed Beanie', category: 'Accessories', price: 34, stock: 5, tag: 'Low Stock', colors: ['#111111', '#8C3B2B', '#D6CFC2'], sizes: ['One Size'], description: '100% extra-fine Australian merino wool fisherman knit.' },
+  { id: 'tc-05', name: 'Garment-Dyed Hoodie', category: 'Tops', price: 88, stock: 22, tag: 'Popular', colors: ['#2F3A32', '#181818', '#D8D2C7'], sizes: ['S', 'M', 'L', 'XL'], description: '460 GSM French terry fleece, pre-shrunk and pigment-dyed for vintage character.' },
+  { id: 'tc-06', name: 'Raw Selvedge Denim Jacket', category: 'Outerwear', price: 165, stock: 4, tag: 'Limited', colors: ['#1C2536'], sizes: ['S', 'M', 'L'], description: '14oz Japanese red-line selvedge denim with matte copper hardware.' },
+  { id: 'tc-07', name: 'Technical Cargo Pant', category: 'Bottoms', price: 112, stock: 15, tag: 'New Drop', colors: ['#3B4038', '#141414'], sizes: ['30', '32', '34'], description: 'Water-repellent cotton-nylon ripstop with articulated knees and gusseted pockets.' },
+  { id: 'tc-08', name: 'Full-Grain Leather Tote', category: 'Accessories', price: 145, stock: 8, tag: 'Atelier', colors: ['#1E1A17', '#5E3A24'], sizes: ['One Size'], description: 'Vegetable-tanned full-grain leather everyday carry with internal laptop sleeve.' }
+];
+
+const DEFAULT_DB = () => ({
+  adminPassword: null,
+  products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
   orders: [],
-  subscribers: []
-};
+  reviews: [
+    { id: 'rev-1', productId: 'tc-01', author: 'Daniyal K.', rating: 5, comment: 'Thickest cotton tee I own. Holds collar shape after multiple washes.', date: '2026-11-18' },
+    { id: 'rev-2', productId: 'tc-02', author: 'Sarah M.', rating: 5, comment: 'Layers effortlessly over hoodies. Tailoring feels luxury.', date: '2026-11-24' }
+  ],
+  subscribers: [],
+  promos: [
+    { code: 'WELCOME15', discountPercent: 15 },
+    { code: 'SAVE20', discountFlat: 20 }
+  ]
+});
+
+const isVercel = Boolean(process.env.VERCEL);
+const DATA_DIR = isVercel ? '/tmp/threadcraft-data' : path.join(process.cwd(), 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+let memoryDB = null;
 
 function readDB() {
-  if (!fs.existsSync(DB_FILE)) { fs.mkdirSync(path.dirname(DB_FILE), { recursive: true }); fs.writeFileSync(DB_FILE, JSON.stringify(SEED_DATA, null, 2)); }
-  const d = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-  if (!d.reviews) d.reviews = {}; if (!d.subscribers) d.subscribers = [];
-  return d;
+  if (memoryDB) return memoryDB;
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (!fs.existsSync(DB_FILE)) {
+      const init = DEFAULT_DB();
+      fs.writeFileSync(DB_FILE, JSON.stringify(init, null, 2));
+      memoryDB = init;
+      return memoryDB;
+    }
+    memoryDB = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    return memoryDB;
+  } catch (e) {
+    memoryDB = DEFAULT_DB();
+    return memoryDB;
+  }
 }
-function writeDB(d) { fs.writeFileSync(DB_FILE, JSON.stringify(d, null, 2)); }
-readDB();
 
-function getAdminPass(db) { return db.adminPassword || process.env.ADMIN_KEY || null; }
+function writeDB(db) {
+  memoryDB = db;
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+  } catch (e) {}
+}
 
 function getAdminPass(db) {
   return db.adminPassword || process.env.ADMIN_KEY || null;
@@ -51,124 +78,200 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-app.get('/api/admin/status', (req, res) => {
+app.get('/api/products', (req, res) => {
   const db = readDB();
-  res.json({ isSetup: Boolean(getAdminPass(db)) });
+  res.json(db.products);
 });
 
-app.post('/api/admin/setup', (req, res) => {
+app.get('/api/reviews', (req, res) => {
   const db = readDB();
-  if (getAdminPass(db)) return res.status(400).json({ error: 'Admin password already configured' });
-  const pass = String(req.body.password || '').trim();
-  if (pass.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
-  db.adminPassword = pass;
+  res.json(db.reviews);
+});
+
+app.post('/api/reviews', (req, res) => {
+  const { productId, author, rating, comment } = req.body;
+  if (!productId || !author || !comment) return res.status(400).json({ error: 'All fields required' });
+  const db = readDB();
+  const review = { id: 'rev-' + Date.now(), productId, author: String(author).trim(), rating: Number(rating) || 5, comment: String(comment).trim(), date: new Date().toISOString().slice(0, 10) };
+  db.reviews.unshift(review);
   writeDB(db);
-  res.json({ ok: true });
+  res.json(review);
 });
 
-app.post('/api/admin/change-password', requireAdmin, (req, res) => {
-  const newPass = String(req.body.newPassword || '').trim();
-  if (newPass.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
-  const db = readDB();
-  db.adminPassword = newPass;
-  writeDB(db);
-  res.json({ ok: true });
-}););
-  next();
-}
-
-app.get('/api/admin/status', (req, res) => {
-  const db = readDB();
-  res.json({ isSetup: Boolean(getAdminPass(db)) });
-});
-
-app.post('/api/admin/setup', (req, res) => {
-  const db = readDB();
-  if (getAdminPass(db)) return res.status(400).json({ error: 'Admin password already configured' });
-  const pass = String(req.body.password || '').trim();
-  if (pass.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
-  db.adminPassword = pass;
-  writeDB(db);
-  res.json({ ok: true });
-});
-
-app.post('/api/admin/change-password', requireAdmin, (req, res) => {
-  const newPass = String(req.body.newPassword || '').trim();
-  if (newPass.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
-  const db = readDB();
-  db.adminPassword = newPass;
-  writeDB(db);
-  res.json({ ok: true });
-});
-
-app.get('/api/products', (req, res) => { const db = readDB(); res.json({ products: db.products, reviews: db.reviews }); });
-app.post('/api/products/:id/reviews', (req, res) => {
-  const { author, rating, text } = req.body;
-  if (!author || !text) return res.status(400).json({ error: 'Required' });
-  const db = readDB();
-  if (!db.reviews[req.params.id]) db.reviews[req.params.id] = [];
-  db.reviews[req.params.id].unshift({ id: 'rev-' + Date.now(), author, rating: Number(rating)||5, text, createdAt: new Date().toISOString().split('T')[0] });
-  writeDB(db); res.status(201).json({ reviews: db.reviews[req.params.id] });
-});
 app.post('/api/promo/validate', (req, res) => {
   const code = String(req.body.code || '').trim().toUpperCase();
-  if (code === 'WELCOME15') return res.json({ valid: true, code: 'WELCOME15', type: 'percent', value: 15, message: 'WELCOME15 applied (15% off)' });
-  if (code === 'SAVE10') return res.json({ valid: true, code: 'SAVE10', type: 'flat', value: 10, message: 'SAVE10 applied ($10 off)' });
-  res.status(400).json({ valid: false, message: 'Invalid code' });
-});
-app.post('/api/newsletter', (req, res) => {
-  const email = String(req.body.email || '').trim().toLowerCase();
   const db = readDB();
-  if (!db.subscribers.includes(email)) { db.subscribers.push(email); writeDB(db); }
-  res.json({ message: 'Subscribed! Use code WELCOME15' });
-});
-app.post('/api/orders', (req, res) => {
-  const { customer, email, address, city, zip, items, promoCode } = req.body;
-  const db = readDB();
-  let subtotal = 0; const verifiedItems = [];
-  for (const it of items) {
-    const prod = db.products.find(p => p.id === it.productId);
-    if (!prod || prod.stock < it.qty) return res.status(400).json({ error: 'Stock unavailable' });
-    prod.stock -= it.qty; subtotal += prod.price * it.qty;
-    verifiedItems.push({ productId: prod.id, title: prod.title, price: prod.price, color: it.color, size: it.size, qty: it.qty });
-  }
-  const code = String(promoCode || '').toUpperCase();
-  const discount = code === 'WELCOME15' ? subtotal * 0.15 : code === 'SAVE10' ? Math.min(subtotal, 10) : 0;
-  const after = Math.max(0, subtotal - discount);
-  const shipping = after === 0 || after >= 75 ? 0 : 6;
-  const total = Number((after + shipping).toFixed(2));
-  const order = { id: 'TC-' + Math.floor(100000 + Math.random() * 900000), date: new Date().toLocaleDateString('en-US'), customer, email, address: `${address}, ${city||''} ${zip||''}`.trim(), status: 'Confirmed', total, items: verifiedItems };
-  db.orders.unshift(order); writeDB(db); res.status(201).json({ order });
-});
-app.get('/api/orders', (req, res) => { res.json({ orders: readDB().orders }); });
-app.post('/api/admin/login', requireAdmin, (req, res) => res.json({ ok: true }));
-app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
-  const db = readDB();
-  const totalRevenue = Number(db.orders.reduce((s, o) => s + o.total, 0).toFixed(2));
-  const lowStock = db.products.filter(p => p.stock <= 10).length;
-  const byCat = { Oversized: 0, Graphic: 0, Hoodies: 0, Essentials: 0, Bottoms: 0, Accessories: 0 };
-  db.orders.forEach(o => o.items.forEach(it => { const p = db.products.find(x => x.id === it.productId); if (p && byCat[p.category] !== undefined) byCat[p.category] += it.price * it.qty; }));
-  res.json({ stats: { totalRevenue, totalOrders: db.orders.length, totalProducts: db.products.length, lowStock, subscribers: db.subscribers.length, byCat }, orders: db.orders, products: db.products });
-});
-app.post('/api/admin/products', requireAdmin, (req, res) => {
-  const { title, category, gsm, price, stock, badge, colorName, img, description } = req.body;
-  const db = readDB();
-  const newProd = { id: 'tc-' + Date.now().toString().slice(-4), title, category: category||'Oversized', gsm: gsm||'280 GSM', price: Number(price), comparePrice: null, rating: 5.0, badge: badge||'New', stock: Number(stock)||25, sizes: ['S','M','L','XL','XXL'], description: description||'Heavyweight organic cotton.', colors: [{ name: colorName||'Black', hex: '#181818', img: img||'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80' }] };
-  db.products.unshift(newProd); writeDB(db); res.status(201).json({ product: newProd });
-});
-app.patch('/api/admin/products/:id', requireAdmin, (req, res) => {
-  const db = readDB(); const prod = db.products.find(p => p.id === req.params.id);
-  if (prod && req.body.stock !== undefined) prod.stock = Math.max(0, Number(req.body.stock));
-  writeDB(db); res.json({ product: prod });
-});
-app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
-  const db = readDB(); db.products = db.products.filter(p => p.id !== req.params.id); writeDB(db); res.json({ ok: true });
-});
-app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
-  const db = readDB(); const o = db.orders.find(x => x.id === req.params.id);
-  if (o) o.status = req.body.status;
-  writeDB(db); res.json({ order: o });
+  const promo = db.promos.find(p => p.code === code);
+  if (!promo) return res.status(404).json({ error: 'Invalid promo code' });
+  res.json(promo);
 });
 
-if (!process.env.VERCEL) { app.listen(PORT, () => console.log('THREADCRAFT running on http://localhost:' + PORT)); }
+app.post('/api/subscribe', (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!email.includes('@')) return res.status(400).json({ error: 'Valid email required' });
+  const db = readDB();
+  if (!db.subscribers.includes(email)) {
+    db.subscribers.push(email);
+    writeDB(db);
+  }
+  res.json({ ok: true });
+});
+
+app.post('/api/orders', (req, res) => {
+  const { customer, items, promoCode } = req.body;
+  if (!customer || !customer.name || !customer.email || !Array.isArray(items) || !items.length) {
+    return res.status(400).json({ error: 'Customer details and items required' });
+  }
+  const db = readDB();
+  let subtotal = 0;
+  for (const item of items) {
+    const prod = db.products.find(p => p.id === item.id);
+    if (!prod || prod.stock < item.qty) return res.status(400).json({ error: 'Insufficient stock for ' + (item.name || item.id) });
+    subtotal += prod.price * item.qty;
+  }
+  for (const item of items) {
+    const prod = db.products.find(p => p.id === item.id);
+    prod.stock -= item.qty;
+  }
+  let discount = 0;
+  if (promoCode) {
+    const promo = db.promos.find(p => p.code === String(promoCode).toUpperCase());
+    if (promo) discount = promo.discountPercent ? Math.round(subtotal * (promo.discountPercent / 100)) : (promo.discountFlat || 0);
+  }
+  const shipping = (subtotal - discount) >= 150 ? 0 : 12;
+  const total = Math.max(0, subtotal - discount + shipping);
+  const order = {
+    id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+    customer,
+    items,
+    subtotal,
+    discount,
+    shipping,
+    total,
+    status: 'Confirmed',
+    createdAt: new Date().toISOString()
+  };
+  db.orders.unshift(order);
+  writeDB(db);
+  res.json(order);
+});
+
+app.get('/api/orders/track', (req, res) => {
+  const { id, email } = req.query;
+  const db = readDB();
+  const order = db.orders.find(o => o.id.toUpperCase() === String(id || '').trim().toUpperCase() && o.customer.email.toLowerCase() === String(email || '').trim().toLowerCase());
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  res.json(order);
+});
+
+app.get('/api/admin/status', (req, res) => {
+  const db = readDB();
+  res.json({ isSetup: Boolean(getAdminPass(db)) });
+});
+
+app.post('/api/admin/setup', (req, res) => {
+  const db = readDB();
+  if (getAdminPass(db)) return res.status(400).json({ error: 'Admin password already configured' });
+  const pass = String(req.body.password || '').trim();
+  if (pass.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+  db.adminPassword = pass;
+  writeDB(db);
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/change-password', requireAdmin, (req, res) => {
+  const newPass = String(req.body.newPassword || '').trim();
+  if (newPass.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
+  const db = readDB();
+  db.adminPassword = newPass;
+  writeDB(db);
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/login', requireAdmin, (req, res) => {
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
+  const db = readDB();
+  const totalRevenue = db.orders.reduce((s, o) => s + o.total, 0);
+  const lowStockCount = db.products.filter(p => p.stock <= 6).length;
+  res.json({
+    metrics: {
+      totalRevenue,
+      totalOrders: db.orders.length,
+      lowStockCount,
+      subscribersCount: db.subscribers.length
+    },
+    products: db.products,
+    orders: db.orders
+  });
+});
+
+app.post('/api/admin/products', requireAdmin, (req, res) => {
+  const { name, category, price, stock, tag, description } = req.body;
+  if (!name || !price) return res.status(400).json({ error: 'Name and price required' });
+  const db = readDB();
+  const prod = {
+    id: 'tc-' + Date.now(),
+    name: String(name).trim(),
+    category: category || 'Tops',
+    price: Number(price),
+    stock: Number(stock) || 10,
+    tag: tag || 'New',
+    colors: ['#111111', '#EAE6DF'],
+    sizes: ['S', 'M', 'L', 'XL'],
+    description: description || 'Premium crafted piece from THREADCRAFT studio.'
+  };
+  db.products.unshift(prod);
+  writeDB(db);
+  res.json(prod);
+});
+
+app.patch('/api/admin/products/:id/stock', requireAdmin, (req, res) => {
+  const db = readDB();
+  const prod = db.products.find(p => p.id === req.params.id);
+  if (!prod) return res.status(404).json({ error: 'Product not found' });
+  prod.stock = Math.max(0, Number(req.body.stock));
+  writeDB(db);
+  res.json(prod);
+});
+
+app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
+  const db = readDB();
+  db.products = db.products.filter(p => p.id !== req.params.id);
+  writeDB(db);
+  res.json({ ok: true });
+});
+
+app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
+  const db = readDB();
+  const order = db.orders.find(o => o.id === req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  order.status = req.body.status || order.status;
+  writeDB(db);
+  res.json(order);
+});
+
+app.get('/api/admin/orders/export.csv', requireAdmin, (req, res) => {
+  const db = readDB();
+  const rows = [['Order ID', 'Customer', 'Email', 'Total', 'Status', 'Date']];
+  for (const o of db.orders) {
+    rows.push([o.id, o.customer.name, o.customer.email, o.total, o.status, o.createdAt]);
+  }
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  res.setHeader('Content-Type', 'text/csv');
+  res.setHeader('Content-Disposition', 'attachment; filename="threadcraft-orders.csv"');
+  res.send(csv);
+});
+
+app.get('*', (req, res) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API route not found' });
+  res.sendFile(path.join(process.cwd(), 'public', 'index.html'));
+});
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log('THREADCRAFT running on http://localhost:' + PORT));
+}
+
 module.exports = app;
