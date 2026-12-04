@@ -79,22 +79,22 @@
 </style>
 </head>
 <body>
-  <div id="loginView" style="max-width:380px;margin:100px auto;background:#fff;padding:30px;border-radius:16px;border:1px solid var(--border);">
+    <div id="loginView" style="max-width:390px;margin:90px auto;background:#fff;padding:30px;border-radius:16px;border:1px solid var(--border);">
     <div style="font-weight:900;letter-spacing:0.08em;margin-bottom:6px;">THREADCRAFT PRO</div>
-    <h2 style="margin-bottom:6px;">Executive Admin Login</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Enter your administrator security key to access store controls.</p>
-    <input type="password" id="pass" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter')login()">
-    <button type="button" class="btn" style="width:100%;" onclick="login()">Unlock Executive Dashboard</button>
+    <h2 id="authTitle" style="margin-bottom:6px;">Admin Security</h2>
+    <p id="authDesc" style="font-size:13px;color:var(--muted);margin-bottom:16px;">Loading security status...</p>
+    <input type="password" id="pass" placeholder="Enter Password (min 6 chars)" onkeydown="if(event.key==='Enter')submitAuth()">
+    <input type="password" id="confirmPass" placeholder="Confirm New Password" style="display:none;" onkeydown="if(event.key==='Enter')submitAuth()">
+    <button type="button" id="authBtn" class="btn" style="width:100%;" onclick="submitAuth()">Continue</button>
     <p id="err" style="color:var(--danger);font-size:12px;margin-top:8px;"></p>
   </div>
-
-  <div id="appView" class="layout" style="display:none;">
+<div id="appView" class="layout" style="display:none;">
     <aside class="sidebar">
       <div class="brand">THREADCRAFT</div>
       <button class="nav-item active" onclick="switchTab('overview', this)">Overview & Analytics</button>
       <button class="nav-item" onclick="switchTab('inventory', this)">Products & Inventory</button>
       <button class="nav-item" onclick="switchTab('orders', this)">Customer Orders</button>
-      <div class="sidebar-foot"><a href="/">← Live Storefront</a></div>
+      <div class="sidebar-foot" style="display:grid;gap:8px;"><button class="nav-item" style="background:#222;color:#fff;text-align:center;" onclick="changePassPrompt()">🔑 Change Password</button><a href="/">← Live Storefront</a></div>
     </aside>
     <main class="main">
       <div class="header-row">
@@ -135,15 +135,57 @@
     </main>
   </div>
   <script>
-    let adminKey = '', dashData = null;
-    async function login() {
-      adminKey = document.getElementById('pass').value.trim();
-      const r = await fetch('/api/admin/login', { method:'POST', headers:{'x-admin-key':adminKey} });
-      if (!r.ok) { document.getElementById('err').textContent = 'Invalid admin password'; return; }
+        let adminKey = '', dashData = null, isSetupMode = false;
+
+    async function checkAuthStatus() {
+      const r = await fetch('/api/admin/status');
+      const d = await r.json();
+      isSetupMode = !d.isSetup;
+      if (isSetupMode) {
+        document.getElementById('authTitle').textContent = 'Create Admin Password';
+        document.getElementById('authDesc').textContent = 'First-time setup: create your own private administrator password.';
+        document.getElementById('confirmPass').style.display = 'block';
+        document.getElementById('authBtn').textContent = 'Save Password & Enter Dashboard';
+      } else {
+        document.getElementById('authTitle').textContent = 'Executive Admin Login';
+        document.getElementById('authDesc').textContent = 'Enter your administrator password to unlock dashboard.';
+        document.getElementById('confirmPass').style.display = 'none';
+        document.getElementById('authBtn').textContent = 'Unlock Executive Dashboard';
+      }
+    }
+
+    async function submitAuth() {
+      const errEl = document.getElementById('err');
+      errEl.textContent = '';
+      const p1 = document.getElementById('pass').value.trim();
+      if (isSetupMode) {
+        const p2 = document.getElementById('confirmPass').value.trim();
+        if (p1.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; return; }
+        if (p1 !== p2) { errEl.textContent = 'Passwords do not match.'; return; }
+        const r = await fetch('/api/admin/setup', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({password:p1}) });
+        const d = await r.json();
+        if (!r.ok) { errEl.textContent = d.error || 'Setup failed'; return; }
+        adminKey = p1;
+      } else {
+        const r = await fetch('/api/admin/login', { method:'POST', headers:{'x-admin-key':p1} });
+        if (!r.ok) { errEl.textContent = 'Incorrect password'; return; }
+        adminKey = p1;
+      }
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('appView').style.display = window.innerWidth <= 900 ? 'flex' : 'grid';
       loadDashboard();
     }
+
+    async function changePassPrompt() {
+      const np = prompt('Enter new admin password (min 6 characters):');
+      if (!np) return;
+      const r = await fetch('/api/admin/change-password', { method:'POST', headers:{'Content-Type':'application/json','x-admin-key':adminKey}, body:JSON.stringify({newPassword:np}) });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error || 'Failed');
+      adminKey = np.trim();
+      alert('Admin password updated successfully!');
+    }
+    checkAuthStatus();
     function switchTab(tab, btn) {
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active');
       ['overview','inventory','orders'].forEach(t => document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none');

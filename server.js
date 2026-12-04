@@ -37,10 +37,38 @@ function readDB() {
 function writeDB(d) { fs.writeFileSync(DB_FILE, JSON.stringify(d, null, 2)); }
 readDB();
 
+function getAdminPass(db) { return db.adminPassword || process.env.ADMIN_KEY || null; }
+
 function requireAdmin(req, res, next) {
-  if (req.headers['x-admin-key'] !== ADMIN_KEY) return res.status(401).json({ error: 'Invalid admin password' });
+  const db = readDB();
+  const saved = getAdminPass(db);
+  if (!saved || req.headers['x-admin-key'] !== saved) return res.status(401).json({ error: 'Invalid admin password' });
   next();
 }
+
+app.get('/api/admin/status', (req, res) => {
+  const db = readDB();
+  res.json({ isSetup: Boolean(getAdminPass(db)) });
+});
+
+app.post('/api/admin/setup', (req, res) => {
+  const db = readDB();
+  if (getAdminPass(db)) return res.status(400).json({ error: 'Admin password already configured' });
+  const pass = String(req.body.password || '').trim();
+  if (pass.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+  db.adminPassword = pass;
+  writeDB(db);
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/change-password', requireAdmin, (req, res) => {
+  const newPass = String(req.body.newPassword || '').trim();
+  if (newPass.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
+  const db = readDB();
+  db.adminPassword = newPass;
+  writeDB(db);
+  res.json({ ok: true });
+});
 
 app.get('/api/products', (req, res) => { const db = readDB(); res.json({ products: db.products, reviews: db.reviews }); });
 app.post('/api/products/:id/reviews', (req, res) => {
