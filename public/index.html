@@ -414,7 +414,11 @@
       .card-body { padding: 12px; }
       .reviews-grid, .review-form, .footer-inner { grid-template-columns: 1fr; }
     }
-  </style>
+      .art { height: 250px; position: relative; background: #EAE6DF; overflow: hidden; cursor: pointer; }
+    .art img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; display: block; }
+    .card:hover .art img { transform: scale(1.06); }
+    @media(max-width: 600px) { .art { height: 185px; } }
+    </style>
 </head>
 <body>
   <div class="top-bar">COMPLIMENTARY EXPRESS SHIPPING OVER $150 · USE CODE <strong>WELCOME15</strong> FOR 15% OFF</div>
@@ -607,25 +611,25 @@
 
   <script>
     const FALLBACK_PRODUCTS = [
-      { id: 'tc-01', name: 'Heavyweight Boxy Tee', category: 'Tops', price: 48, stock: 34, tag: 'Bestseller', colors: ['#111111', '#EAE6DF', '#4A5D4E'], sizes: ['S', 'M', 'L', 'XL'], description: '300 GSM combed organic cotton jersey with dropped shoulders and enzyme wash.' },
-      { id: 'tc-02', name: 'Structured Wool Overshirt', category: 'Outerwear', price: 135, stock: 12, tag: 'New Drop', colors: ['#2C2A29', '#6B5B4B'], sizes: ['M', 'L', 'XL'], description: 'Italian recycled wool blend overshirt with horn buttons and utility chest pockets.' },
-      { id: 'tc-03', name: 'Pleated Wide-Leg Trouser', category: 'Bottoms', price: 98, stock: 19, tag: 'Core', colors: ['#1A1A1A', '#C5B9A5'], sizes: ['30', '32', '34', '36'], description: 'Relaxed tailored drape in breathable Japanese twill with double front pleats.' },
-      { id: 'tc-04', name: 'Merino Ribbed Beanie', category: 'Accessories', price: 34, stock: 5, tag: 'Low Stock', colors: ['#111111', '#8C3B2B', '#D6CFC2'], sizes: ['One Size'], description: '100% extra-fine Australian merino wool fisherman knit.' },
-      { id: 'tc-05', name: 'Garment-Dyed Hoodie', category: 'Tops', price: 88, stock: 22, tag: 'Popular', colors: ['#2F3A32', '#181818', '#D8D2C7'], sizes: ['S', 'M', 'L', 'XL'], description: '460 GSM French terry fleece, pre-shrunk and pigment-dyed for vintage character.' },
-      { id: 'tc-06', name: 'Raw Selvedge Denim Jacket', category: 'Outerwear', price: 165, stock: 4, tag: 'Limited', colors: ['#1C2536'], sizes: ['S', 'M', 'L'], description: '14oz Japanese red-line selvedge denim with matte copper hardware.' },
-      { id: 'tc-07', name: 'Technical Cargo Pant', category: 'Bottoms', price: 112, stock: 15, tag: 'New Drop', colors: ['#3B4038', '#141414'], sizes: ['30', '32', '34'], description: 'Water-repellent cotton-nylon ripstop with articulated knees and gusseted pockets.' },
-      { id: 'tc-08', name: 'Full-Grain Leather Tote', category: 'Accessories', price: 145, stock: 8, tag: 'Atelier', colors: ['#1E1A17', '#5E3A24'], sizes: ['One Size'], description: 'Vegetable-tanned full-grain leather everyday carry with internal laptop sleeve.' },
-      { id: 'tc-09', name: 'Supima Mock-Neck Longsleeve', category: 'Tops', price: 56, stock: 28, tag: 'Essential', colors: ['#181818', '#F2EFE9', '#5A626A'], sizes: ['S', 'M', 'L', 'XL'], description: '260 GSM extra-long staple Supima cotton with structured rib mock collar.' },
-      { id: 'tc-10', name: 'Cropped Trench Mac Coat', category: 'Outerwear', price: 195, stock: 7, tag: 'Signature', colors: ['#B9AA92', '#1A1A1A'], sizes: ['M', 'L', 'XL'], description: 'Water-resistant double-faced cotton gabardine with concealed storm placket.' },
-      { id: 'tc-11', name: 'Relaxed Tapered Chino', category: 'Bottoms', price: 84, stock: 25, tag: 'Core', colors: ['#C8B99E', '#252B31', '#141414'], sizes: ['30', '32', '34', '36'], description: 'Brushed organic cotton twill chino with clean blind-stitched hem.' },
-      { id: 'tc-12', name: 'Waffle-Knit Crew Sweater', category: 'Tops', price: 94, stock: 14, tag: 'Studio', colors: ['#3D352E', '#D5CEC2', '#1D2722'], sizes: ['S', 'M', 'L', 'XL'], description: 'Mid-weight thermal waffle weave cotton-merino blend knitwear.' },
-      { id: 'tc-13', name: 'Quilted Liner Vest', category: 'Outerwear', price: 108, stock: 11, tag: 'Layering', colors: ['#2D332B', '#141414'], sizes: ['S', 'M', 'L', 'XL'], description: 'Onion-quilted matte nylon shell insulated with recycled down-alternative fill.' },
-      { id: 'tc-14', name: 'Minimalist Court Sneaker', category: 'Footwear', price: 158, stock: 9, tag: 'Bestseller', colors: ['#F4F2ED', '#161616'], sizes: ['40', '41', '42', '43', '44'], description: 'Handcrafted Nappa leather upper on stitched Italian rubber cupsole.' },
-      { id: 'tc-15', name: 'Suede Chelsea Boot', category: 'Footwear', price: 185, stock: 6, tag: 'Atelier', colors: ['#4E3629', '#181818'], sizes: ['40', '41', '42', '43', '44'], description: 'Water-repellent Italian calfskin suede with Goodyear-welted crepe sole.' },
-      { id: 'tc-16', name: 'Brushed Sterling Chain Cuff', category: 'Accessories', price: 68, stock: 16, tag: 'New', colors: ['#8E9296', '#2A2A2A'], sizes: ['One Size'], description: 'Solid 316L brushed stainless steel architectural cuff with concealed clasp.' },
-      { id: 'tc-17', name: 'Japanese Linen Camp Shirt', category: 'Tops', price: 76, stock: 20, tag: 'Resort', colors: ['#EAE4D7', '#36454F', '#181818'], sizes: ['S', 'M', 'L', 'XL'], description: 'Breathable slub linen-cotton weave with relaxed resort collar.' },
-      { id: 'tc-18', name: 'Ballistic Nylon Crossbody', category: 'Accessories', price: 72, stock: 18, tag: 'Utility', colors: ['#141414', '#4A5147'], sizes: ['One Size'], description: '1680D weatherproof Cordura sling bag with magnetic Fidlock buckle.' }
-    ];
+  { id: 'tc-01', name: 'Heavyweight Boxy Tee', category: 'Tops', price: 48, stock: 34, tag: 'Bestseller', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80', colors: ['#111111', '#EAE6DF', '#4A5D4E'], sizes: ['S', 'M', 'L', 'XL'], description: '300 GSM combed organic cotton jersey with dropped shoulders and enzyme wash.' },
+  { id: 'tc-02', name: 'Structured Wool Overshirt', category: 'Outerwear', price: 135, stock: 12, tag: 'New Drop', image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80', colors: ['#2C2A29', '#6B5B4B'], sizes: ['M', 'L', 'XL'], description: 'Italian recycled wool blend overshirt with horn buttons and utility chest pockets.' },
+  { id: 'tc-03', name: 'Pleated Wide-Leg Trouser', category: 'Bottoms', price: 98, stock: 19, tag: 'Core', image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80', colors: ['#1A1A1A', '#C5B9A5'], sizes: ['30', '32', '34', '36'], description: 'Relaxed tailored drape in breathable Japanese twill with double front pleats.' },
+  { id: 'tc-04', name: 'Merino Ribbed Beanie', category: 'Accessories', price: 34, stock: 5, tag: 'Low Stock', image: 'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=800&q=80', colors: ['#111111', '#8C3B2B', '#D6CFC2'], sizes: ['One Size'], description: '100% extra-fine Australian merino wool fisherman knit.' },
+  { id: 'tc-05', name: 'Garment-Dyed Hoodie', category: 'Tops', price: 88, stock: 22, tag: 'Popular', image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80', colors: ['#2F3A32', '#181818', '#D8D2C7'], sizes: ['S', 'M', 'L', 'XL'], description: '460 GSM French terry fleece, pre-shrunk and pigment-dyed for vintage character.' },
+  { id: 'tc-06', name: 'Raw Selvedge Denim Jacket', category: 'Outerwear', price: 165, stock: 4, tag: 'Limited', image: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=800&q=80', colors: ['#1C2536'], sizes: ['S', 'M', 'L'], description: '14oz Japanese red-line selvedge denim with matte copper hardware.' },
+  { id: 'tc-07', name: 'Technical Cargo Pant', category: 'Bottoms', price: 112, stock: 15, tag: 'New Drop', image: 'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=800&q=80', colors: ['#3B4038', '#141414'], sizes: ['30', '32', '34'], description: 'Water-repellent cotton-nylon ripstop with articulated knees and gusseted pockets.' },
+  { id: 'tc-08', name: 'Full-Grain Leather Tote', category: 'Accessories', price: 145, stock: 8, tag: 'Atelier', image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80', colors: ['#1E1A17', '#5E3A24'], sizes: ['One Size'], description: 'Vegetable-tanned full-grain leather everyday carry with internal laptop sleeve.' },
+  { id: 'tc-09', name: 'Supima Mock-Neck Longsleeve', category: 'Tops', price: 56, stock: 28, tag: 'Essential', image: 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80', colors: ['#181818', '#F2EFE9', '#5A626A'], sizes: ['S', 'M', 'L', 'XL'], description: '260 GSM extra-long staple Supima cotton with structured rib mock collar.' },
+  { id: 'tc-10', name: 'Cropped Trench Mac Coat', category: 'Outerwear', price: 195, stock: 7, tag: 'Signature', image: 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=800&q=80', colors: ['#B9AA92', '#1A1A1A'], sizes: ['M', 'L', 'XL'], description: 'Water-resistant double-faced cotton gabardine with concealed storm placket.' },
+  { id: 'tc-11', name: 'Relaxed Tapered Chino', category: 'Bottoms', price: 84, stock: 25, tag: 'Core', image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80', colors: ['#C8B99E', '#252B31', '#141414'], sizes: ['30', '32', '34', '36'], description: 'Brushed organic cotton twill chino with clean blind-stitched hem.' },
+  { id: 'tc-12', name: 'Waffle-Knit Crew Sweater', category: 'Tops', price: 94, stock: 14, tag: 'Studio', image: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80', colors: ['#3D352E', '#D5CEC2', '#1D2722'], sizes: ['S', 'M', 'L', 'XL'], description: 'Mid-weight thermal waffle weave cotton-merino blend knitwear.' },
+  { id: 'tc-13', name: 'Quilted Liner Vest', category: 'Outerwear', price: 108, stock: 11, tag: 'Layering', image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80', colors: ['#2D332B', '#141414'], sizes: ['S', 'M', 'L', 'XL'], description: 'Onion-quilted matte nylon shell insulated with recycled down-alternative fill.' },
+  { id: 'tc-14', name: 'Minimalist Court Sneaker', category: 'Footwear', price: 158, stock: 9, tag: 'Bestseller', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80', colors: ['#F4F2ED', '#161616'], sizes: ['40', '41', '42', '43', '44'], description: 'Handcrafted Nappa leather upper on stitched Italian rubber cupsole.' },
+  { id: 'tc-15', name: 'Suede Chelsea Boot', category: 'Footwear', price: 185, stock: 6, tag: 'Atelier', image: 'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=800&q=80', colors: ['#4E3629', '#181818'], sizes: ['40', '41', '42', '43', '44'], description: 'Water-repellent Italian calfskin suede with Goodyear-welted crepe sole.' },
+  { id: 'tc-16', name: 'Brushed Sterling Chain Cuff', category: 'Accessories', price: 68, stock: 16, tag: 'New', image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80', colors: ['#8E9296', '#2A2A2A'], sizes: ['One Size'], description: 'Solid 316L brushed stainless steel architectural cuff with concealed clasp.' },
+  { id: 'tc-17', name: 'Japanese Linen Camp Shirt', category: 'Tops', price: 76, stock: 20, tag: 'Resort', image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80', colors: ['#EAE4D7', '#36454F', '#181818'], sizes: ['S', 'M', 'L', 'XL'], description: 'Breathable slub linen-cotton weave with relaxed resort collar.' },
+  { id: 'tc-18', name: 'Ballistic Nylon Crossbody', category: 'Accessories', price: 72, stock: 18, tag: 'Utility', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80', colors: ['#141414', '#4A5147'], sizes: ['One Size'], description: '1680D weatherproof Cordura sling bag with magnetic Fidlock buckle.' }
+];
 
     let products = [...FALLBACK_PRODUCTS];
     let currentCategory = 'All';
@@ -686,7 +690,7 @@
             <div class="art" onclick="openQuickView('${p.id}')">
               <span class="tag">${p.tag || 'Studio'}</span>
               <button class="wish-btn" onclick="event.stopPropagation();toggleWish('${p.id}')">${wished ? '♥' : '♡'}</button>
-              ${garmentSVG(p.category, activeColor)}
+              <img src="${p.image || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'}" alt="${p.name}" loading="lazy" />
               <span class="qv-pill">Quick View</span>
             </div>
             <div class="card-body">
@@ -829,7 +833,7 @@
           <span class="cat">${p.category} · ${p.tag || 'Studio'}</span>
           <button class="nav-btn" onclick="closeModal()">✕</button>
         </div>
-        <div style="background:#EFECE4;border-radius:14px;padding:28px;text-align:center;margin-bottom:16px;">${garmentSVG(p.category, selectedColors[p.id] || p.colors[0])}</div>
+        <div style="background:#EFECE4;border-radius:14px;padding:28px;text-align:center;margin-bottom:16px;"><img src="${p.image || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'}" alt="${p.name}" style="width:100%;height:260px;object-fit:cover;border-radius:10px;" /></div>
         <h2>${p.name} — $${p.price}</h2>
         <p style="color:var(--muted);font-size:14px;margin:8px 0 14px;">${p.description}</p>
         <div style="margin-bottom:14px;">
