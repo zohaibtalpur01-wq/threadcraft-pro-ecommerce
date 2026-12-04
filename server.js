@@ -170,4 +170,5 @@ app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
   writeDB(db); res.json({ order: o });
 });
 
-app.listen(PORT, () => console.log('THREADCRAFT PRO SERVER LIVE -> http://localhost:' + PORT));
+if (!process.env.VERCEL) { app.listen(PORT, () => console.log('THREADCRAFT running on http://localhost:' + PORT)); }
+module.exports = app;
